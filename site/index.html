@@ -117,6 +117,11 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
 .mdel{background:none;border:0;cursor:pointer;opacity:.5;font-size:15px}.mdel:hover{opacity:1}
 .chatin{display:flex;gap:8px;align-items:center;padding:12px;border-top:1px solid var(--line)}
 .chatin input.s{flex:1}
+.vlist{padding:14px;display:grid;gap:8px;max-height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain}
+.vp{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
+.vp b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vp.sp{border-color:#2ecc71;box-shadow:0 0 14px #2ecc7188}
+.vpa{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--pur));flex:none}
 </style>
 </head>
 <body>
@@ -132,7 +137,7 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
  <button class="burger" id="burger" aria-label="Menü">☰</button>
 </div></header>
 <main id="app"></main>
-<footer>© ACİL MOD ÖNER CHAT · Minecraft topluluk platformu · <a href="#/acik-kaynak" style="color:inherit">Açık Kaynak</a> · sürüm 18</footer>
+<footer>© ACİL MOD ÖNER CHAT · Minecraft topluluk platformu · <a href="#/acik-kaynak" style="color:inherit">Açık Kaynak</a> · sürüm 19</footer>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -303,7 +308,7 @@ function cardHtml(x,kind){
  return ok?'<a class="card clk" target="_blank" rel="noopener noreferrer" href="'+esc(x.source_url)+'">'+inner+'</a>':'<div class="card">'+inner+'</div>';
 }
 var TOP={rooms:null,room:null,msgs:[],can:false,draft:"",busy:false,sub:null,RK:{},U:{},myLevel:8,last:0,started:false};
-function resetTop(){try{if(TOP.sub&&sb)sb.removeChannel(TOP.sub)}catch(e){}TOP={rooms:null,room:null,msgs:[],can:false,draft:"",busy:false,sub:null,RK:{},U:{},myLevel:8,last:0,started:false}}
+function resetTop(){try{vCleanup()}catch(e){}try{if(TOP.sub&&sb)sb.removeChannel(TOP.sub)}catch(e){}TOP={rooms:null,room:null,msgs:[],can:false,draft:"",busy:false,sub:null,RK:{},U:{},myLevel:8,last:0,started:false}}
 function rankColor(k){var r=TOP.RK[k];return r&&/^#[0-9a-fA-F]{3,8}$/.test(r.color)?r.color:"#94a3b8"}
 function timeStr(t){try{return new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
 function msgHtml(m){
@@ -326,6 +331,13 @@ async function ensureUsers(ids){
 async function openRoom(id){
  if(!sb||!USER||!id)return;
  var tok=(TOP.tok=(TOP.tok||0)+1);
+ var rmo=(TOP.rooms||[]).filter(function(x){return x.id===id})[0];
+ if(rmo&&rmo.slug==="sesli-topluluk"){
+  TOP.room=id;TOP.isVoice=true;
+  if(!VC.joined){var cs=await sb.rpc("can_speak_voice",{p_user:USER.id,p_room:id});VC.canSpeak=cs.data===true}
+  route();return;
+ }
+ TOP.isVoice=false;
  TOP.room=id;TOP.msgs=[];TOP.can=false;
  try{if(TOP.sub)await sb.removeChannel(TOP.sub)}catch(e){}
  TOP.sub=null;
@@ -342,6 +354,83 @@ async function openRoom(id){
  }).subscribe();
  route();
 }
+var LKV="2.15.7";
+var VC={room:null,connecting:false,joined:false,canSpeak:null,err:"",need:false};
+function loadLK(){return new Promise(function(res,rej){
+ if(typeof LivekitClient!=="undefined")return res();
+ var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/livekit-client@"+LKV+"/dist/livekit-client.umd.min.js";
+ s.onload=function(){typeof LivekitClient!=="undefined"?res():rej(new Error("Ses kütüphanesi yüklenemedi."))};
+ s.onerror=function(){rej(new Error("Ses kütüphanesi yüklenemedi (internet veya reklam engelleyici olabilir)."))};
+ document.head.appendChild(s)})}
+function vParts(){var r=VC.room;if(!r)return[];var a=[r.localParticipant];r.remoteParticipants.forEach(function(p){a.push(p)});return a}
+function vListHtml(){
+ var L=vParts();if(!L.length)return '<p class="empty">Odada kimse yok.</p>';
+ var me=VC.room&&VC.room.localParticipant;
+ return L.map(function(p){var u=TOP.U[p.identity]||{};var rk=TOP.RK[u.rank];var nm=p.name||u.name||"Kullanıcı";
+  return '<div class="vp'+(p.isSpeaking?' sp':'')+'"><span class="vpa">'+esc(String(nm).charAt(0).toUpperCase())+'</span><b style="color:'+rankColor(u.rank)+'">'+(rk?esc(rk.icon)+' ':'')+esc(nm)+(p===me?' (sen)':'')+'</b><span>'+(p.isMicrophoneEnabled?'🎤':'🔇')+'</span></div>'}).join("");
+}
+function voiceInner(){
+ var h='';
+ if(!VC.joined){
+  h+='<div style="padding:22px;text-align:center"><p class="empty" style="margin-top:0">'+(VC.canSpeak===true?'Bu odada <b>konuşabilirsin</b>. Katılınca mikrofonun kapalı başlar.':'Bu odada yalnızca Kurucu, Yönetici ve YouTuber’lar konuşabilir. Sen <b>dinleyebilirsin</b>.')+'</p>';
+  if(VC.err)h+='<div class="sugmsg bad">'+esc(VC.err)+'</div>';
+  h+='<button class="btn big" data-vjoin'+(VC.connecting?' disabled':'')+'>'+(VC.connecting?'Bağlanıyor...':'🎙️ Sesli Odaya Katıl')+'</button><p class="empty" style="font-size:12px;margin:14px 0 0">Dinleyen herkes ücretsiz ses kotasından dakika harcar. İşin bitince “Ayrıl”a bas.</p></div>';
+ }else{
+  var mic=VC.room&&VC.room.localParticipant.isMicrophoneEnabled;
+  h+='<div class="vlist" id="vlist">'+vListHtml()+'</div>';
+  if(VC.err)h+='<div class="sugmsg bad" style="margin:0 14px 10px">'+esc(VC.err)+'</div>';
+  h+='<div class="chatin" style="flex-wrap:wrap">';
+  if(VC.canSpeak)h+='<button class="btn'+(mic?' on':'')+'" data-vmic>'+(mic?'🎤 Mikrofon açık (kapat)':'🔇 Mikrofonu aç')+'</button>';
+  else h+='<span class="empty" style="font-size:13px">Dinleme modundasın.</span>';
+  if(VC.need)h+='<button class="btn" data-vaudio>🔊 Sesi Aç</button>';
+  h+='<button class="btn ghost" data-vleave style="margin-left:auto">Ayrıl</button></div>';
+ }
+ return h;
+}
+function paintVoice(){var b=document.getElementById("voicebox");if(b)b.innerHTML=voiceInner()}
+function vCleanup(){
+ try{if(VC.room)VC.room.disconnect()}catch(e){}
+ VC.room=null;VC.joined=false;VC.connecting=false;VC.need=false;
+ var c=document.getElementById("vaudio");if(c)c.innerHTML="";
+}
+function leaveVoice(){vCleanup();paintVoice();if(TOP&&TOP.rooms)route()}
+async function joinVoice(){
+ if(VC.connecting||VC.joined||!sb||!USER)return;
+ VC.connecting=true;VC.err="";paintVoice();
+ try{
+  await loadLK();
+  var f=await sb.functions.invoke("voice-token",{body:{room_id:TOP.room}});
+  var d=f.data;
+  if(f.error){var det="";try{var j=await f.error.context.json();det=(j&&(j.error||j.message))||""}catch(e){}
+   throw new Error(/not found/i.test(det)?"voice-token adında sunucu fonksiyonu bulunamadı.":(det||"Sunucuya ulaşılamadı."))}
+  if(!d||d.error||!d.token)throw new Error((d&&d.error)||"Bilet alınamadı.");
+  var LK=LivekitClient,ev=LK.RoomEvent;
+  var room=new LK.Room({adaptiveStream:false,dynacast:false});
+  var cont=document.getElementById("vaudio");if(!cont){cont=document.createElement("div");cont.id="vaudio";cont.style.display="none";document.body.appendChild(cont)}
+  var onP=function(p){if(p&&p.identity)ensureUsers([p.identity]).then(paintVoice);paintVoice()};
+  room.on(ev.ParticipantConnected,onP).on(ev.ParticipantDisconnected,function(){paintVoice()})
+   .on(ev.ActiveSpeakersChanged,function(){paintVoice()}).on(ev.TrackMuted,function(){paintVoice()}).on(ev.TrackUnmuted,function(){paintVoice()})
+   .on(ev.LocalTrackPublished,function(){paintVoice()}).on(ev.LocalTrackUnpublished,function(){paintVoice()})
+   .on(ev.TrackSubscribed,function(track){if(track.kind==="audio"){var el=track.attach();cont.appendChild(el)}})
+   .on(ev.TrackUnsubscribed,function(track){try{track.detach().forEach(function(e){e.remove()})}catch(e){}})
+   .on(ev.AudioPlaybackStatusChanged,function(){VC.need=!room.canPlaybackAudio;paintVoice()})
+   .on(ev.Disconnected,function(){if(VC.room===room){vCleanup();VC.err="Bağlantı koptu.";paintVoice()}});
+  VC.room=room;VC.canSpeak=!!d.canSpeak;
+  await room.connect(d.url,d.token);
+  try{await room.startAudio()}catch(e){}
+  VC.joined=true;VC.connecting=false;
+  ensureUsers(vParts().map(function(p){return p.identity})).then(paintVoice);
+ }catch(e){vCleanup();VC.err=(e&&e.message)||String(e)}
+ VC.connecting=false;paintVoice();
+ if(TOP.rooms)route();
+}
+async function toggleMic(){
+ if(!VC.room||!VC.canSpeak)return;
+ try{var lp=VC.room.localParticipant;await lp.setMicrophoneEnabled(!lp.isMicrophoneEnabled);VC.err=""}
+ catch(e){VC.err="Mikrofon açılamadı. Tarayıcıda mikrofon iznini ver ve tekrar dene."}
+ paintVoice();
+}
+async function startVoiceAudio(){try{if(VC.room)await VC.room.startAudio();VC.need=!(VC.room&&VC.room.canPlaybackAudio)}catch(e){}paintVoice()}
 async function loadTop(){
  if(!sb||!USER)return;
  var r=await sb.from("chat_rooms").select("id,slug,name,sort_order").eq("is_active",true).order("sort_order");
@@ -453,8 +542,9 @@ var V={
   var head='<h2 style="margin-top:0">Topluluk</h2>';
   if(!USER)return head+lockBox();
   if(!TOP.rooms)return head+'<div class="card"><p class="empty">Sohbet odaları yükleniyor...</p></div>';
-  var tabs=TOP.rooms.map(function(r){return r.slug==="sesli-topluluk"?'<button class="btn" disabled style="opacity:.55">🎙️ '+esc(r.name)+' · Bakımda</button>':'<button class="btn'+(r.id===TOP.room?' on':'')+'" data-room="'+esc(r.id)+'">'+esc(r.name)+'</button>'}).join("");
+  var tabs=TOP.rooms.map(function(r){var v=r.slug==="sesli-topluluk";return '<button class="btn'+(r.id===TOP.room?' on':'')+'" data-room="'+esc(r.id)+'">'+(v?'🎙️ ':'')+esc(r.name)+(v&&VC.joined?' · Bağlısın':'')+'</button>'}).join("");
   var input=TOP.can?'<div class="chatin"><input class="s" data-t="draft" maxlength="1000" placeholder="Mesajını yaz..." value="'+esc(TOP.draft)+'" style="margin:0"><button class="btn" data-sendchat>Gönder</button></div>':'<div class="chatin"><p class="empty" style="margin:0;font-size:13px">Bu odada yazma iznin yok. Kurucu, Yönetici ve YouTuber’lar yazabilir; sen mesajları okuyabilirsin.</p></div>';
+  if(TOP.isVoice)return head+'<div class="seg rooms">'+tabs+'</div><div class="chatbox"><div id="voicebox">'+voiceInner()+'</div></div>';
   return head+'<div class="seg rooms">'+tabs+'</div><div class="chatbox"><div class="chatlist" id="chatlist">'+listHtml()+'</div>'+input+'</div>'}
 };
 function route(){
@@ -486,6 +576,10 @@ document.addEventListener("click",function(e){
  var yl=e.target.closest&&e.target.closest("[data-ytlink]");if(yl){linkYouTube();return}
  var rm=e.target.closest&&e.target.closest("[data-room]");if(rm){openRoom(rm.getAttribute("data-room"));return}
  var sc=e.target.closest&&e.target.closest("[data-sendchat]");if(sc){sendChat();return}
+ var vj=e.target.closest&&e.target.closest("[data-vjoin]");if(vj){joinVoice();return}
+ var vl=e.target.closest&&e.target.closest("[data-vleave]");if(vl){leaveVoice();return}
+ var vm=e.target.closest&&e.target.closest("[data-vmic]");if(vm){toggleMic();return}
+ var va=e.target.closest&&e.target.closest("[data-vaudio]");if(va){startVoiceAudio();return}
  var dm=e.target.closest&&e.target.closest("[data-delmsg]");if(dm){delChat(dm.getAttribute("data-delmsg"));return}
  var kb=e.target.closest&&e.target.closest("[data-kind]");if(kb){SUG.kind=kb.getAttribute("data-kind");SUG.msg="";SUG.ok=null;route();return}
  var sg=e.target.closest&&e.target.closest("[data-sendsug]");if(sg){sendSug();return}
