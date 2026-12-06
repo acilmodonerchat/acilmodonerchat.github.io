@@ -10,10 +10,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ACİL MOD ÖNER CHAT">
 <meta property="og:description" content="Minecraft mod ve harita öneri topluluğu. Favori YouTuber’larına öner, keşfet, topluluğa katıl!">
-<meta property="og:image" content="https://acilmodonerchat.netlify.app/og.png">
-<meta property="og:url" content="https://acilmodonerchat.netlify.app/">
+<meta property="og:image" content="https://acilmodonerchat.github.io/og.png">
+<meta property="og:url" content="https://acilmodonerchat.github.io/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://acilmodonerchat.netlify.app/og.png">
+<meta name="twitter:image" content="https://acilmodonerchat.github.io/og.png">
 <style>
 :root{color-scheme:dark;--bg:#07070b;--s1:#101018;--s2:#171722;--line:#25253a;--tx:#ecebf5;--mu:#9a9ab5;--blue:#2d9bff;--pur:#9b5cff;--red:#ff4d5e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -132,13 +132,13 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
  <button class="burger" id="burger" aria-label="Menü">☰</button>
 </div></header>
 <main id="app"></main>
-<footer>© ACİL MOD ÖNER CHAT · Minecraft topluluk platformu · <a href="#/acik-kaynak" style="color:inherit">Açık Kaynak</a> · sürüm 16</footer>
+<footer>© ACİL MOD ÖNER CHAT · Minecraft topluluk platformu · <a href="#/acik-kaynak" style="color:inherit">Açık Kaynak</a> · sürüm 18</footer>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 var CH=[["poniks","Poniks"],["goktugv","Goktugv"],["YusaBakal","YusaBakal"],["Rwaii","Rwaii"],["MrKoston","MrKoston"],["YusufTe","YusufTe"]];
 var SB_URL="https://brhknarpxjqsppcowrdv.supabase.co",SB_KEY="sb_publishable_68DaUasA6dTLDcVh4hlKzg_GglyHmfr";
-var REPO_URL=""; // GitHub deposunun adresi (https://github.com/...). Boşsa buton "yakında" gösterir.
+var REPO_URL="https://github.com/acilmodonerchat/acilmodonerchat.github.io"; // GitHub deposunun adresi (https://github.com/...). Boşsa buton "yakında" gösterir.
 var REQUIRE_YT=true; // false yapılırsa YouTube bağlama ekranı zorunlu olmaz
 var sb=null,USER=null,PROFILE=null,YT=false,LOADED=false,AV={};
 var CANON="https://acilmodonerchat.netlify.app";
@@ -448,7 +448,7 @@ var V={
   +'• <b>Giriş yapmayan mod ve harita içeriğini göremez.</b> Bu kural veritabanında yazılıdır, sadece ekranda gizlenmiyor.<br><br>'
   +'• <b>Öneriler sunucuda kontrol edilir:</b> yalnızca modrinth.com ve curseforge.com bağlantıları, 10 dakika bekleme kuralı.<br><br>'
   +'• Hata veya güvenlik açığı bulursan bildirmen bize yardım eder.</p></div>'
-  +'<p class="empty" style="margin-top:16px;font-size:13px">Not: Bir ziyaretçi, sitenin şu an yayında olan sürümünün depodaki kodla birebir aynı olduğunu kendi başına kanıtlayamaz. Bu yüzden siteyi doğrudan GitHub deposundan yayınlamayı hedefliyoruz.</p>'},
+  +'<p class="empty" style="margin-top:16px;font-size:13px">Bu site, GitHub Pages ile doğrudan bu depodan yayınlanır. Hangi kodun ne zaman yayınlandığını depodaki “Actions” sekmesinden görebilirsin.</p>'},
  topluluk:function(){
   var head='<h2 style="margin-top:0">Topluluk</h2>';
   if(!USER)return head+lockBox();
