@@ -10,10 +10,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ACİL MOD ÖNER CHAT">
 <meta property="og:description" content="Minecraft mod ve harita öneri topluluğu. Favori YouTuber’larına öner, keşfet, topluluğa katıl!">
-<meta property="og:image" content="https://acilmodonerchat.github.io/og.png">
-<meta property="og:url" content="https://acilmodonerchat.github.io/">
+<meta property="og:image" content="https://acilmodonerchat.netlify.app/og.png">
+<meta property="og:url" content="https://acilmodonerchat.netlify.app/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://acilmodonerchat.github.io/og.png">
+<meta name="twitter:image" content="https://acilmodonerchat.netlify.app/og.png">
 <style>
 :root{color-scheme:dark;--bg:#07070b;--s1:#101018;--s2:#171722;--line:#25253a;--tx:#ecebf5;--mu:#9a9ab5;--blue:#2d9bff;--pur:#9b5cff;--red:#ff4d5e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -117,11 +117,7 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
 .mdel{background:none;border:0;cursor:pointer;opacity:.5;font-size:15px}.mdel:hover{opacity:1}
 .chatin{display:flex;gap:8px;align-items:center;padding:12px;border-top:1px solid var(--line)}
 .chatin input.s{flex:1}
-.vlist{padding:14px;display:grid;gap:8px;max-height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain}
-.vp{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line)}
-.vp b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vp.sp{border-color:#2ecc71;box-shadow:0 0 14px #2ecc7188}
-.vpa{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--pur));flex:none}
+.admitem{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
 </style>
 </head>
 <body>
@@ -130,6 +126,7 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
  <nav id="nav">
   <a href="#/" data-r="">Ana Sayfa</a><a href="#/modlar" data-r="modlar">Modlar</a><a href="#/haritalar" data-r="haritalar">Haritalar</a>
   <a href="#/oner" data-r="oner" class="hot">Mod / Harita Öner</a><a href="#/topluluk" data-r="topluluk">Topluluk</a><a href="#/abone-ol-katil" data-r="abone-ol-katil">Abone Ol / Katıl</a><a href="#/acik-kaynak" data-r="acik-kaynak">Açık Kaynak</a>
+  <a href="#/yonetim" data-r="yonetim" id="admnav" style="display:none">Yönetim</a>
   <a href="#/profil" data-r="profil" id="profnav" style="display:none">Profil</a>
   <a href="#" class="mobonly" id="login2" data-login>Giriş Yap</a>
  </nav>
@@ -137,21 +134,21 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
  <button class="burger" id="burger" aria-label="Menü">☰</button>
 </div></header>
 <main id="app"></main>
-<footer>© ACİL MOD ÖNER CHAT · Minecraft topluluk platformu · <a href="#/acik-kaynak" style="color:inherit">Açık Kaynak</a> · sürüm 19</footer>
+<footer>© ACİL MOD ÖNER CHAT · Minecraft topluluk platformu · <a href="#/acik-kaynak" style="color:inherit">Açık Kaynak</a> · sürüm 16</footer>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 var CH=[["poniks","Poniks"],["goktugv","Goktugv"],["YusaBakal","YusaBakal"],["Rwaii","Rwaii"],["MrKoston","MrKoston"],["YusufTe","YusufTe"]];
 var SB_URL="https://brhknarpxjqsppcowrdv.supabase.co",SB_KEY="sb_publishable_68DaUasA6dTLDcVh4hlKzg_GglyHmfr";
-var REPO_URL="https://github.com/acilmodonerchat/acilmodonerchat.github.io"; // GitHub deposunun adresi (https://github.com/...). Boşsa buton "yakında" gösterir.
+var REPO_URL=""; // GitHub deposunun adresi (https://github.com/...). Boşsa buton "yakında" gösterir.
 var REQUIRE_YT=true; // false yapılırsa YouTube bağlama ekranı zorunlu olmaz
-var sb=null,USER=null,PROFILE=null,YT=false,LOADED=false,AV={};
+var sb=null,USER=null,PROFILE=null,YT=false,LOADED=false,AV={},MY_LEVEL=8;
 var CANON="https://acilmodonerchat.netlify.app";
 if(/\.netlify\.app$/.test(location.hostname)&&location.origin!==CANON){location.replace(CANON+location.pathname+location.search+location.hash)}
 var GSKIP=false;try{GSKIP=sessionStorage.getItem("gate_skip")==="1"}catch(e){}
 try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",detectSessionInUrl:false}})}catch(e){}
-function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function renderLogin(){var t=USER?((PROFILE&&PROFILE.username)||"Profil")+" · Çıkış":"Giriş Yap";var im=(USER&&PROFILE&&PROFILE.avatar_url)?'<img class="hav" referrerpolicy="no-referrer" alt="" src="'+esc(PROFILE.avatar_url)+'">':"";["login","login2"].forEach(function(i){var b=document.getElementById(i);if(b)b.innerHTML=im+esc(t)});var pn=document.getElementById("profnav");if(pn)pn.style.display=USER?"":"none"}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&","<":"<",">":">",'"':""","'":"'"}[c]})}
+function renderLogin(){var t=USER?((PROFILE&&PROFILE.username)||"Profil")+" · Çıkış":"Giriş Yap";var im=(USER&&PROFILE&&PROFILE.avatar_url)?'<img class="hav" referrerpolicy="no-referrer" alt="" src="'+esc(PROFILE.avatar_url)+'">':"";["login","login2"].forEach(function(i){var b=document.getElementById(i);if(b)b.innerHTML=im+esc(t)});var pn=document.getElementById("profnav");if(pn)pn.style.display=USER?"":"none";var an=document.getElementById("admnav");if(an)an.style.display=(USER&&MY_LEVEL<=3)?"":"none"}
 async function doLink(tok){
  L("provider_token var="+!!tok);
  if(!tok){setMsg("Google YouTube izni vermedi (token gelmedi). Tekrar dene ve izin ekranında YouTube iznini onayla.");return}
@@ -232,16 +229,21 @@ function renderGate(){
 async function loadUser(){
  if(!sb)return;
  var tk=++LU;
- var r=await sb.auth.getSession();USER=r.data.session?r.data.session.user:null;PROFILE=null;YT=false;
+ var r=await sb.auth.getSession();USER=r.data.session?r.data.session.user:null;PROFILE=null;YT=false;MY_LEVEL=8;
  if(USER){var v=await sb.auth.getUser();if(v.error||!v.data||!v.data.user){USER=null;try{await sb.auth.signOut({scope:"local"})}catch(e){}}else USER=v.data.user}
- if(USER){var p=await sb.from("profiles").select("username,avatar_url").eq("id",USER.id).maybeSingle();PROFILE=p.data;var y=await sb.from("user_youtube_links").select("user_id").eq("user_id",USER.id).maybeSingle();YT=!!y.data}
+ if(USER){
+  var p=await sb.from("profiles").select("username,avatar_url").eq("id",USER.id).maybeSingle();PROFILE=p.data;
+  var y=await sb.from("user_youtube_links").select("user_id").eq("user_id",USER.id).maybeSingle();YT=!!y.data;
+  var ur=await sb.from("user_ranks").select("rank_key,ranks(level)").eq("user_id",USER.id).maybeSingle();
+  if(ur.data&&ur.data.ranks&&typeof ur.data.ranks.level==="number")MY_LEVEL=ur.data.ranks.level;
+ }
  if(tk!==LU)return;
  if(!USER)resetTop();
  LOADED=true;renderLogin();renderGate();route();
 }
 async function doLogin(){
  if(!sb){toast("Bağlantı kurulamadı. Sayfayı yenile.");return}
- if(USER){await sb.auth.signOut();USER=null;PROFILE=null;YT=false;renderLogin();renderGate();route();return}
+ if(USER){await sb.auth.signOut();USER=null;PROFILE=null;YT=false;MY_LEVEL=8;renderLogin();renderGate();route();return}
  var r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
  if(r.error)toast("Giriş başlatılamadı: "+r.error.message);
 }
@@ -308,7 +310,7 @@ function cardHtml(x,kind){
  return ok?'<a class="card clk" target="_blank" rel="noopener noreferrer" href="'+esc(x.source_url)+'">'+inner+'</a>':'<div class="card">'+inner+'</div>';
 }
 var TOP={rooms:null,room:null,msgs:[],can:false,draft:"",busy:false,sub:null,RK:{},U:{},myLevel:8,last:0,started:false};
-function resetTop(){try{vCleanup()}catch(e){}try{if(TOP.sub&&sb)sb.removeChannel(TOP.sub)}catch(e){}TOP={rooms:null,room:null,msgs:[],can:false,draft:"",busy:false,sub:null,RK:{},U:{},myLevel:8,last:0,started:false}}
+function resetTop(){try{if(TOP.sub&&sb)sb.removeChannel(TOP.sub)}catch(e){}TOP={rooms:null,room:null,msgs:[],can:false,draft:"",busy:false,sub:null,RK:{},U:{},myLevel:8,last:0,started:false}}
 function rankColor(k){var r=TOP.RK[k];return r&&/^#[0-9a-fA-F]{3,8}$/.test(r.color)?r.color:"#94a3b8"}
 function timeStr(t){try{return new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
 function msgHtml(m){
@@ -331,13 +333,6 @@ async function ensureUsers(ids){
 async function openRoom(id){
  if(!sb||!USER||!id)return;
  var tok=(TOP.tok=(TOP.tok||0)+1);
- var rmo=(TOP.rooms||[]).filter(function(x){return x.id===id})[0];
- if(rmo&&rmo.slug==="sesli-topluluk"){
-  TOP.room=id;TOP.isVoice=true;
-  if(!VC.joined){var cs=await sb.rpc("can_speak_voice",{p_user:USER.id,p_room:id});VC.canSpeak=cs.data===true}
-  route();return;
- }
- TOP.isVoice=false;
  TOP.room=id;TOP.msgs=[];TOP.can=false;
  try{if(TOP.sub)await sb.removeChannel(TOP.sub)}catch(e){}
  TOP.sub=null;
@@ -354,83 +349,6 @@ async function openRoom(id){
  }).subscribe();
  route();
 }
-var LKV="2.15.7";
-var VC={room:null,connecting:false,joined:false,canSpeak:null,err:"",need:false};
-function loadLK(){return new Promise(function(res,rej){
- if(typeof LivekitClient!=="undefined")return res();
- var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/livekit-client@"+LKV+"/dist/livekit-client.umd.min.js";
- s.onload=function(){typeof LivekitClient!=="undefined"?res():rej(new Error("Ses kütüphanesi yüklenemedi."))};
- s.onerror=function(){rej(new Error("Ses kütüphanesi yüklenemedi (internet veya reklam engelleyici olabilir)."))};
- document.head.appendChild(s)})}
-function vParts(){var r=VC.room;if(!r)return[];var a=[r.localParticipant];r.remoteParticipants.forEach(function(p){a.push(p)});return a}
-function vListHtml(){
- var L=vParts();if(!L.length)return '<p class="empty">Odada kimse yok.</p>';
- var me=VC.room&&VC.room.localParticipant;
- return L.map(function(p){var u=TOP.U[p.identity]||{};var rk=TOP.RK[u.rank];var nm=p.name||u.name||"Kullanıcı";
-  return '<div class="vp'+(p.isSpeaking?' sp':'')+'"><span class="vpa">'+esc(String(nm).charAt(0).toUpperCase())+'</span><b style="color:'+rankColor(u.rank)+'">'+(rk?esc(rk.icon)+' ':'')+esc(nm)+(p===me?' (sen)':'')+'</b><span>'+(p.isMicrophoneEnabled?'🎤':'🔇')+'</span></div>'}).join("");
-}
-function voiceInner(){
- var h='';
- if(!VC.joined){
-  h+='<div style="padding:22px;text-align:center"><p class="empty" style="margin-top:0">'+(VC.canSpeak===true?'Bu odada <b>konuşabilirsin</b>. Katılınca mikrofonun kapalı başlar.':'Bu odada yalnızca Kurucu, Yönetici ve YouTuber’lar konuşabilir. Sen <b>dinleyebilirsin</b>.')+'</p>';
-  if(VC.err)h+='<div class="sugmsg bad">'+esc(VC.err)+'</div>';
-  h+='<button class="btn big" data-vjoin'+(VC.connecting?' disabled':'')+'>'+(VC.connecting?'Bağlanıyor...':'🎙️ Sesli Odaya Katıl')+'</button><p class="empty" style="font-size:12px;margin:14px 0 0">Dinleyen herkes ücretsiz ses kotasından dakika harcar. İşin bitince “Ayrıl”a bas.</p></div>';
- }else{
-  var mic=VC.room&&VC.room.localParticipant.isMicrophoneEnabled;
-  h+='<div class="vlist" id="vlist">'+vListHtml()+'</div>';
-  if(VC.err)h+='<div class="sugmsg bad" style="margin:0 14px 10px">'+esc(VC.err)+'</div>';
-  h+='<div class="chatin" style="flex-wrap:wrap">';
-  if(VC.canSpeak)h+='<button class="btn'+(mic?' on':'')+'" data-vmic>'+(mic?'🎤 Mikrofon açık (kapat)':'🔇 Mikrofonu aç')+'</button>';
-  else h+='<span class="empty" style="font-size:13px">Dinleme modundasın.</span>';
-  if(VC.need)h+='<button class="btn" data-vaudio>🔊 Sesi Aç</button>';
-  h+='<button class="btn ghost" data-vleave style="margin-left:auto">Ayrıl</button></div>';
- }
- return h;
-}
-function paintVoice(){var b=document.getElementById("voicebox");if(b)b.innerHTML=voiceInner()}
-function vCleanup(){
- try{if(VC.room)VC.room.disconnect()}catch(e){}
- VC.room=null;VC.joined=false;VC.connecting=false;VC.need=false;
- var c=document.getElementById("vaudio");if(c)c.innerHTML="";
-}
-function leaveVoice(){vCleanup();paintVoice();if(TOP&&TOP.rooms)route()}
-async function joinVoice(){
- if(VC.connecting||VC.joined||!sb||!USER)return;
- VC.connecting=true;VC.err="";paintVoice();
- try{
-  await loadLK();
-  var f=await sb.functions.invoke("voice-token",{body:{room_id:TOP.room}});
-  var d=f.data;
-  if(f.error){var det="";try{var j=await f.error.context.json();det=(j&&(j.error||j.message))||""}catch(e){}
-   throw new Error(/not found/i.test(det)?"voice-token adında sunucu fonksiyonu bulunamadı.":(det||"Sunucuya ulaşılamadı."))}
-  if(!d||d.error||!d.token)throw new Error((d&&d.error)||"Bilet alınamadı.");
-  var LK=LivekitClient,ev=LK.RoomEvent;
-  var room=new LK.Room({adaptiveStream:false,dynacast:false});
-  var cont=document.getElementById("vaudio");if(!cont){cont=document.createElement("div");cont.id="vaudio";cont.style.display="none";document.body.appendChild(cont)}
-  var onP=function(p){if(p&&p.identity)ensureUsers([p.identity]).then(paintVoice);paintVoice()};
-  room.on(ev.ParticipantConnected,onP).on(ev.ParticipantDisconnected,function(){paintVoice()})
-   .on(ev.ActiveSpeakersChanged,function(){paintVoice()}).on(ev.TrackMuted,function(){paintVoice()}).on(ev.TrackUnmuted,function(){paintVoice()})
-   .on(ev.LocalTrackPublished,function(){paintVoice()}).on(ev.LocalTrackUnpublished,function(){paintVoice()})
-   .on(ev.TrackSubscribed,function(track){if(track.kind==="audio"){var el=track.attach();cont.appendChild(el)}})
-   .on(ev.TrackUnsubscribed,function(track){try{track.detach().forEach(function(e){e.remove()})}catch(e){}})
-   .on(ev.AudioPlaybackStatusChanged,function(){VC.need=!room.canPlaybackAudio;paintVoice()})
-   .on(ev.Disconnected,function(){if(VC.room===room){vCleanup();VC.err="Bağlantı koptu.";paintVoice()}});
-  VC.room=room;VC.canSpeak=!!d.canSpeak;
-  await room.connect(d.url,d.token);
-  try{await room.startAudio()}catch(e){}
-  VC.joined=true;VC.connecting=false;
-  ensureUsers(vParts().map(function(p){return p.identity})).then(paintVoice);
- }catch(e){vCleanup();VC.err=(e&&e.message)||String(e)}
- VC.connecting=false;paintVoice();
- if(TOP.rooms)route();
-}
-async function toggleMic(){
- if(!VC.room||!VC.canSpeak)return;
- try{var lp=VC.room.localParticipant;await lp.setMicrophoneEnabled(!lp.isMicrophoneEnabled);VC.err=""}
- catch(e){VC.err="Mikrofon açılamadı. Tarayıcıda mikrofon iznini ver ve tekrar dene."}
- paintVoice();
-}
-async function startVoiceAudio(){try{if(VC.room)await VC.room.startAudio();VC.need=!(VC.room&&VC.room.canPlaybackAudio)}catch(e){}paintVoice()}
 async function loadTop(){
  if(!sb||!USER)return;
  var r=await sb.from("chat_rooms").select("id,slug,name,sort_order").eq("is_active",true).order("sort_order");
@@ -459,6 +377,41 @@ async function delChat(id){
  var r=await sb.from("chat_messages").delete().eq("id",id).select("id");
  if(r.error||!r.data||!r.data.length){toast("Mesaj silinemedi.");return}
  TOP.msgs=TOP.msgs.filter(function(x){return x.id!==id});paintList();
+}
+async function moderateItem(kind,id,status){
+ if(!sb||!id)return;
+ var reason=status==="rejected"?(prompt("Reddetme nedeni (isteğe bağlı, en fazla 300 karakter):")||null):null;
+ var r=await sb.rpc("moderate_content",{p_kind:kind,p_id:id,p_status:status,p_reason:reason});
+ if(r.error){toast("İşlem başarısız: "+r.error.message);return}
+ toast(status==="approved"?"İçerik yayına alındı.":"İçerik gizlendi (rejected).");
+ loadAdmin();
+}
+async function liftTimeoutItem(id){
+ if(!sb||!id)return;
+ var r=await sb.rpc("lift_timeout",{p_id:id});
+ if(r.error){toast("Susturma kaldırılamadı: "+r.error.message);return}
+ toast("Susturma kaldırıldı.");
+ loadAdmin();
+}
+async function loadAdmin(){
+ var el=document.getElementById("admwrap");if(!el||!sb||!USER)return;
+ if(MY_LEVEL>3){el.innerHTML='<p class="empty">Bu alana yalnızca yetkili rütbeler erişebilir.</p>';return}
+ var m=await sb.from("mods").select("id,title,status,reject_reason,created_at").order("created_at",{ascending:false}).limit(25);
+ var mp=await sb.from("maps").select("id,title,status,reject_reason,created_at").order("created_at",{ascending:false}).limit(25);
+ var to=await sb.from("user_timeouts").select("id,user_id,reason,expires_at,created_at").is("lifted_at",null).order("created_at",{ascending:false}).limit(25);
+ var items=[].concat((m.data||[]).map(function(x){return {kind:"mod",label:"⛏️ "+x.title,id:x.id,status:x.status,reason:x.reject_reason}}),(mp.data||[]).map(function(x){return {kind:"map",label:"🗺️ "+x.title,id:x.id,status:x.status,reason:x.reject_reason}}));
+ var listHtml=items.length?items.map(function(x){
+  return '<div class="admitem"><div><b>'+esc(x.label)+'</b> <span class="tag st-'+esc(x.status)+'">'+esc(x.status)+'</span>'+(x.reason?'<br><small class="empty">Sebep: '+esc(x.reason)+'</small>':'')+'</div>'
+   +'<div class="row"><button class="btn" data-modact="'+esc(x.kind)+'|'+esc(x.id)+'|approved" style="min-height:36px;padding:6px 12px;font-size:12px">Onayla</button>'
+   +'<button class="btn ghost" data-modact="'+esc(x.kind)+'|'+esc(x.id)+'|rejected" style="min-height:36px;padding:6px 12px;font-size:12px">Gizle</button></div></div>';
+ }).join(""):'<p class="empty">Mod veya harita kaydı bulunamadı.</p>';
+ var timeouts=to.data||[];
+ var toHtml=timeouts.length?timeouts.map(function(t){
+  return '<div class="admitem"><div><b>Kullanıcı:</b> <code>'+esc(t.user_id)+'</code>'+(t.reason?'<br><small class="empty">Sebep: '+esc(t.reason)+'</small>':'')+'</div>'
+   +'<button class="btn ghost" data-lifttimeout="'+esc(t.id)+'" style="min-height:36px;padding:6px 12px;font-size:12px">Susturmayı Kaldır</button></div>';
+ }).join(""):'<p class="empty">Aktif susturma kaydı yok.</p>';
+ el.innerHTML='<div class="card"><b>Mod ve Harita Moderasyonu</b><div style="margin-top:8px">'+listHtml+'</div></div>'
+  +'<div class="card" style="margin-top:16px"><b>Aktif Susturmalar</b><div style="margin-top:8px">'+toHtml+'</div></div>';
 }
 function bubble(title,id){return '<h2>'+title+' <span class="tag">En yeni</span></h2><div class="bubble"><div class="bscroll" id="'+id+'">'+(USER?'<p class="empty">Yükleniyor...</p>':lockBox()+teasers(3))+'</div></div>'}
 function imgOf(x){var u=x.image_path||(x.image_paths&&x.image_paths[0])||"";return /^https:\/\//.test(u)?u:""}
@@ -504,92 +457,4 @@ var V={
   +exploreBox()},
  modlar:function(){return listPage("mod")},
  haritalar:function(){return listPage("map")},
- "abone-ol-katil":function(){return '<div class="two"><div><h2 style="margin-top:0">Favori Kanallarına Abone Ol!</h2>'+ytCards("sub")+'<div class="row" style="margin-top:14px"><button class="btn" id="allsub">Tüm Kanallara Abone Ol</button></div><div class="links" id="sublinks"></div></div>'
-  +'<div><h2 style="margin-top:0">Favori YouTuber’larını Destekle!</h2>'+ytCards("join")+'<div class="row" style="margin-top:14px"><button class="btn" disabled>Tüm Kanallara Katıl</button></div></div></div>'},
- profil:function(){return '<h2 style="margin-top:0">Profil</h2>'+(USER?'<div class="card" id="prof">Yükleniyor...</div>':lockBox())},
- oner:function(){
-  var head='<h2 style="margin-top:0">Mod / Harita Öner</h2>';
-  if(!USER)return head+lockBox();
-  if(!YT)return head+'<div class="lock"><b>Öneri göndermek için YouTube hesabını bağlamalısın.</b><p class="empty">Bu, öneri gönderenlerin gerçek hesaplar olmasını sağlıyor.</p><button class="btn" data-ytlink>YouTube Hesabını Bağla</button></div>';
-  var mod=SUG.kind==="mod";
-  var manual=SUG.manual?'<input class="s" data-f="title" placeholder="Adı" maxlength="120" value="'+esc(SUG.title)+'"><textarea class="s" data-f="short" maxlength="300" placeholder="Kısa açıklama">'+esc(SUG.short)+'</textarea>'
-   +(mod?'<select class="s" data-f="loader"><option value="">Yükleyici: otomatik / bilmiyorum</option>'+["forge","fabric","neoforge","quilt"].map(function(l){return '<option value="'+l+'"'+(SUG.loader===l?' selected':'')+'>'+l+'</option>'}).join("")+'</select>':'')
-   +'<input class="s" data-f="versions" placeholder="Minecraft sürümleri (örn. 1.20.1, 1.21)" maxlength="200" value="'+esc(SUG.versions)+'">'
-   :'<button class="btn ghost" data-manual style="min-height:36px;padding:6px 14px;font-size:13px;margin-bottom:12px">Bilgileri kendim yazacağım</button>';
-  return head
-   +'<div class="card" style="border-color:#9b5cff88;box-shadow:0 0 30px #9b5cff33">'
-   +'<div class="seg"><button class="btn'+(mod?' on':'')+'" data-kind="mod">⛏️ Mod</button><button class="btn'+(mod?'':' on')+'" data-kind="map">🗺️ Harita</button></div>'
-   +'<input class="s" data-f="url" placeholder="'+(mod?'https://modrinth.com/mod/... veya https://www.curseforge.com/minecraft/mc-mods/...':'https://www.curseforge.com/minecraft/worlds/...')+'" value="'+esc(SUG.url)+'">'
-   +manual
-   +'<button class="btn big" data-sendsug'+(SUG.busy?' disabled':'')+'>'+(SUG.busy?'Gönderiliyor...':'✨ Öneriyi Gönder')+'</button>'
-   +(SUG.msg?'<div class="sugmsg '+(SUG.ok===true?'ok':SUG.ok===false?'bad':'')+'">'+esc(SUG.msg)+'</div>':'')
-   +'<p class="empty" style="font-size:13px;margin:12px 0 0">• Yalnızca resmi sayfa bağlantıları (modrinth.com, curseforge.com) kabul edilir.<br>• Yeni öneri için 10 dakika beklemen gerekir.<br>• Kontrolü geçen öneri hemen sitede yayınlanır.'+(mod?'':'<br>• Modrinth’te harita bölümü olmadığı için harita önerileri CurseForge’dan olmalı.')+'</p></div>'
-   +'<h2>Önerilerim</h2><div class="card" id="mysugs"><p class="empty">Yükleniyor...</p></div>'},
- "acik-kaynak":function(){
-  var L='target="_blank" rel="noopener noreferrer"';
-  var btn=/^https:\/\/github\.com\//.test(REPO_URL)?'<a class="btn big" '+L+' href="'+esc(REPO_URL)+'">💻 Kodu GitHub’da Gör ↗</a><a class="btn ghost" '+L+' href="'+esc(REPO_URL)+'/issues">Hata / güvenlik açığı bildir ↗</a>':'<button class="btn big" disabled style="opacity:.6">💻 GitHub bağlantısı yakında eklenecek</button>';
-  return '<div class="hero"><h1>Açık Kaynak</h1><p>Bu sitenin kodu herkesin okuyabileceği şekilde açık. Bize güvenmen gerekmesin, kendin kontrol edebil.</p><div class="row">'+btn+'</div></div>'
-  +'<div class="two"><div class="card"><b>✅ Neler açık?</b><p class="empty">• Sitenin tamamı (bu sayfa dahil)<br>• Sunucu fonksiyonları: YouTube bağlama ve öneri gönderme<br>• Veritabanı yapısı ve güvenlik kuralları</p></div>'
-  +'<div class="card"><b>🔒 Neler gizli?</b><p class="empty">• Şifreler ve API anahtarları (kodda yok, hizmetin gizli alanında durur)<br>• Kullanıcıların e-posta adresleri ve kişisel verileri</p></div></div>'
-  +'<h2>Neyi kontrol edebilirsin?</h2><div class="card"><p class="empty" style="margin:0">'
-  +'• <b>YouTube izni yalnızca okumadır.</b> Videolarını, yorumlarını veya kanalını değiştiremez.<br><br>'
-  +'• <b>Kurucu / YouTuber rütbesi isimle verilmez.</b> Google üzerinden doğrulanmış kanal kimliği eşleşirse verilir.<br><br>'
-  +'• <b>Giriş yapmayan mod ve harita içeriğini göremez.</b> Bu kural veritabanında yazılıdır, sadece ekranda gizlenmiyor.<br><br>'
-  +'• <b>Öneriler sunucuda kontrol edilir:</b> yalnızca modrinth.com ve curseforge.com bağlantıları, 10 dakika bekleme kuralı.<br><br>'
-  +'• Hata veya güvenlik açığı bulursan bildirmen bize yardım eder.</p></div>'
-  +'<p class="empty" style="margin-top:16px;font-size:13px">Bu site, GitHub Pages ile doğrudan bu depodan yayınlanır. Hangi kodun ne zaman yayınlandığını depodaki “Actions” sekmesinden görebilirsin.</p>'},
- topluluk:function(){
-  var head='<h2 style="margin-top:0">Topluluk</h2>';
-  if(!USER)return head+lockBox();
-  if(!TOP.rooms)return head+'<div class="card"><p class="empty">Sohbet odaları yükleniyor...</p></div>';
-  var tabs=TOP.rooms.map(function(r){var v=r.slug==="sesli-topluluk";return '<button class="btn'+(r.id===TOP.room?' on':'')+'" data-room="'+esc(r.id)+'">'+(v?'🎙️ ':'')+esc(r.name)+(v&&VC.joined?' · Bağlısın':'')+'</button>'}).join("");
-  var input=TOP.can?'<div class="chatin"><input class="s" data-t="draft" maxlength="1000" placeholder="Mesajını yaz..." value="'+esc(TOP.draft)+'" style="margin:0"><button class="btn" data-sendchat>Gönder</button></div>':'<div class="chatin"><p class="empty" style="margin:0;font-size:13px">Bu odada yazma iznin yok. Kurucu, Yönetici ve YouTuber’lar yazabilir; sen mesajları okuyabilirsin.</p></div>';
-  if(TOP.isVoice)return head+'<div class="seg rooms">'+tabs+'</div><div class="chatbox"><div id="voicebox">'+voiceInner()+'</div></div>';
-  return head+'<div class="seg rooms">'+tabs+'</div><div class="chatbox"><div class="chatlist" id="chatlist">'+listHtml()+'</div>'+input+'</div>'}
-};
-function route(){
- var r=(location.hash.replace(/^#\/?/,"")||"");
- var ae=document.activeElement;
- if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&route.last===r&&document.getElementById("app").contains(ae))return; // yazarken sayfa yenilenmesin
- var v=V[r]||V[""];
- document.getElementById("app").innerHTML=v();
- document.getElementById("nav").classList.remove("open");
- document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-r")===r)});
- var all=document.getElementById("allsub");
- if(all)all.onclick=function(){
-  var blocked=false;
-  CH.forEach(function(c){var w=window.open(subUrl(c[0]),"_blank");if(!w)blocked=true});
-  document.getElementById("sublinks").innerHTML=CH.map(function(c){return '<a target="_blank" rel="noopener" href="'+subUrl(c[0])+'">'+c[1]+' kanalına abone ol</a>'}).join("");
-  if(blocked)toast("Tarayıcı bazı pencereleri engelledi. Bağlantılar aşağıda tek tek listelendi.");
- };
- if(route.last!==r)window.scrollTo(0,0);
- route.last=r;
-  if(USER&&r===""){loadHome("homemods","mod");loadHome("homemaps","map")}
- if(USER&&YT&&r==="oner")loadMine();
- if(USER&&r==="topluluk"){if(!TOP.started){TOP.started=true;loadTop()}else{var cl=document.getElementById("chatlist");if(cl)cl.scrollTop=cl.scrollHeight}}
- if(USER&&r==="profil")loadProfile();
- if(USER&&(r==="modlar"||r==="haritalar"))loadList(r==="modlar"?"mod":"map");
-}
-document.addEventListener("input",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-f");if(k)SUG[k]=e.target.value;var t=e.target.getAttribute&&e.target.getAttribute("data-t");if(t==="draft")TOP.draft=e.target.value});
-document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.getAttribute&&e.target.getAttribute("data-t")==="draft"){e.preventDefault();sendChat()}});
-document.addEventListener("click",function(e){
- var yl=e.target.closest&&e.target.closest("[data-ytlink]");if(yl){linkYouTube();return}
- var rm=e.target.closest&&e.target.closest("[data-room]");if(rm){openRoom(rm.getAttribute("data-room"));return}
- var sc=e.target.closest&&e.target.closest("[data-sendchat]");if(sc){sendChat();return}
- var vj=e.target.closest&&e.target.closest("[data-vjoin]");if(vj){joinVoice();return}
- var vl=e.target.closest&&e.target.closest("[data-vleave]");if(vl){leaveVoice();return}
- var vm=e.target.closest&&e.target.closest("[data-vmic]");if(vm){toggleMic();return}
- var va=e.target.closest&&e.target.closest("[data-vaudio]");if(va){startVoiceAudio();return}
- var dm=e.target.closest&&e.target.closest("[data-delmsg]");if(dm){delChat(dm.getAttribute("data-delmsg"));return}
- var kb=e.target.closest&&e.target.closest("[data-kind]");if(kb){SUG.kind=kb.getAttribute("data-kind");SUG.msg="";SUG.ok=null;route();return}
- var sg=e.target.closest&&e.target.closest("[data-sendsug]");if(sg){sendSug();return}
- var mn=e.target.closest&&e.target.closest("[data-manual]");if(mn){SUG.manual=true;route();return}
- var sk=e.target.closest&&e.target.closest("[data-skip]");if(sk){GSKIP=true;try{sessionStorage.setItem("gate_skip","1")}catch(x){}renderGate();route();return}
- var lg=e.target.closest&&e.target.closest("#login,[data-login]");if(lg){e.preventDefault();doLogin();}
- if(e.target.id==="burger")document.getElementById("nav").classList.toggle("open");
-});
-window.addEventListener("hashchange",route);route();
-if(sb){loadChannels();sb.auth.onAuthStateChange(function(ev){if(ev!=="INITIAL_SESSION")setTimeout(loadUser,0)});handleAuthReturn().then(loadUser)}
-</script>
-</body>
-</html>
+ "abone-ol-katil":function(){return '<div
