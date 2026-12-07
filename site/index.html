@@ -134,13 +134,13 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
  <button class="burger" id="burger" aria-label="Menü">☰</button>
 </div></header>
 <main id="app"></main>
-<footer>© ACİL MOD ÖNER CHAT · Minecraft topluluk platformu · <a href="#/acik-kaynak" style="color:inherit">Açık Kaynak</a> · sürüm 16</footer>
+<footer>© ACİL MOD ÖNER CHAT · Minecraft topluluk platformu · <a href="#/acik-kaynak" style="color:inherit">Açık Kaynak</a> · sürüm 19</footer>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 var CH=[["poniks","Poniks"],["goktugv","Goktugv"],["YusaBakal","YusaBakal"],["Rwaii","Rwaii"],["MrKoston","MrKoston"],["YusufTe","YusufTe"]];
 var SB_URL="https://brhknarpxjqsppcowrdv.supabase.co",SB_KEY="sb_publishable_68DaUasA6dTLDcVh4hlKzg_GglyHmfr";
-var REPO_URL=""; // GitHub deposunun adresi (https://github.com/...). Boşsa buton "yakında" gösterir.
+var REPO_URL="https://github.com/acilmodonerchat/acilmodonerchat.github.io";
 var REQUIRE_YT=true; // false yapılırsa YouTube bağlama ekranı zorunlu olmaz
 var sb=null,USER=null,PROFILE=null,YT=false,LOADED=false,AV={},MY_LEVEL=8;
 var CANON="https://acilmodonerchat.netlify.app";
@@ -457,4 +457,96 @@ var V={
   +exploreBox()},
  modlar:function(){return listPage("mod")},
  haritalar:function(){return listPage("map")},
- "abone-ol-katil":function(){return '<div
+ "abone-ol-katil":function(){return '<div class="two"><div><h2 style="margin-top:0">Favori Kanallarına Abone Ol!</h2>'+ytCards("sub")+'<div class="row" style="margin-top:14px"><button class="btn" id="allsub">Tüm Kanallara Abone Ol</button></div><div class="links" id="sublinks"></div></div>'
+  +'<div><h2 style="margin-top:0">Favori YouTuber’larını Destekle!</h2>'+ytCards("join")+'<div class="row" style="margin-top:14px"><button class="btn" disabled>Tüm Kanallara Katıl</button></div></div></div>'},
+ profil:function(){return '<h2 style="margin-top:0">Profil</h2>'+(USER?'<div class="card" id="prof">Yükleniyor...</div>':lockBox())},
+ yonetim:function(){
+  var head='<h2 style="margin-top:0">Yönetim</h2>';
+  if(!USER)return head+lockBox();
+  if(MY_LEVEL>3)return head+'<div class="lock"><b>Bu sayfa yalnızca yetkili rütbeler içindir.</b></div>';
+  return head+'<div id="admwrap"><p class="empty">Yükleniyor...</p></div>';
+ },
+ oner:function(){
+  var head='<h2 style="margin-top:0">Mod / Harita Öner</h2>';
+  if(!USER)return head+lockBox();
+  if(!YT)return head+'<div class="lock"><b>Öneri göndermek için YouTube hesabını bağlamalısın.</b><p class="empty">Bu, öneri gönderenlerin gerçek hesaplar olmasını sağlıyor.</p><button class="btn" data-ytlink>YouTube Hesabını Bağla</button></div>';
+  var mod=SUG.kind==="mod";
+  var manual=SUG.manual?'<input class="s" data-f="title" placeholder="Adı" maxlength="120" value="'+esc(SUG.title)+'"><textarea class="s" data-f="short" maxlength="300" placeholder="Kısa açıklama">'+esc(SUG.short)+'</textarea>'
+   +(mod?'<select class="s" data-f="loader"><option value="">Yükleyici: otomatik / bilmiyorum</option>'+["forge","fabric","neoforge","quilt"].map(function(l){return '<option value="'+l+'"'+(SUG.loader===l?' selected':'')+'>'+l+'</option>'}).join("")+'</select>':'')
+   +'<input class="s" data-f="versions" placeholder="Minecraft sürümleri (örn. 1.20.1, 1.21)" maxlength="200" value="'+esc(SUG.versions)+'">'
+   :'<button class="btn ghost" data-manual style="min-height:36px;padding:6px 14px;font-size:13px;margin-bottom:12px">Bilgileri kendim yazacağım</button>';
+  return head
+   +'<div class="card" style="border-color:#9b5cff88;box-shadow:0 0 30px #9b5cff33">'
+   +'<div class="seg"><button class="btn'+(mod?' on':'')+'" data-kind="mod">⛏️ Mod</button><button class="btn'+(mod?'':' on')+'" data-kind="map">🗺️ Harita</button></div>'
+   +'<input class="s" data-f="url" placeholder="'+(mod?'https://modrinth.com/mod/... veya https://www.curseforge.com/minecraft/mc-mods/...':'https://www.curseforge.com/minecraft/worlds/...')+'" value="'+esc(SUG.url)+'">'
+   +manual
+   +'<button class="btn big" data-sendsug'+(SUG.busy?' disabled':'')+'>'+(SUG.busy?'Gönderiliyor...':'✨ Öneriyi Gönder')+'</button>'
+   +(SUG.msg?'<div class="sugmsg '+(SUG.ok===true?'ok':SUG.ok===false?'bad':'')+'">'+esc(SUG.msg)+'</div>':'')
+   +'<p class="empty" style="font-size:13px;margin:12px 0 0">• Yalnızca resmi sayfa bağlantıları (modrinth.com, curseforge.com) kabul edilir.<br>• Yeni öneri için 10 dakika beklemen gerekir.<br>• Kontrolü geçen öneri hemen sitede yayınlanır.'+(mod?'':'<br>• Modrinth’te harita bölümü olmadığı için harita önerileri CurseForge’dan olmalı.')+'</p></div>'
+   +'<h2>Önerilerim</h2><div class="card" id="mysugs"><p class="empty">Yükleniyor...</p></div>'},
+ "acik-kaynak":function(){
+  var L='target="_blank" rel="noopener noreferrer"';
+  var btn=/^https:\/\/github\.com\//.test(REPO_URL)?'<a class="btn big" '+L+' href="'+esc(REPO_URL)+'">💻 Kodu GitHub’da Gör ↗</a><a class="btn ghost" '+L+' href="'+esc(REPO_URL)+'/issues">Hata / güvenlik açığı bildir ↗</a>':'<button class="btn big" disabled style="opacity:.6">💻 GitHub bağlantısı yakında eklenecek</button>';
+  return '<div class="hero"><h1>Açık Kaynak</h1><p>Bu sitenin kodu herkesin okuyabileceği şekilde açık. Bize güvenmen gerekmesin, kendin kontrol edebil.</p><div class="row">'+btn+'</div></div>'
+  +'<div class="two"><div class="card"><b>✅ Neler açık?</b><p class="empty">• Sitenin tamamı (bu sayfa dahil)<br>• Sunucu fonksiyonları: YouTube bağlama ve öneri gönderme<br>• Veritabanı yapısı ve güvenlik kuralları</p></div>'
+  +'<div class="card"><b>🔒 Neler gizli?</b><p class="empty">• Şifreler ve API anahtarları (kodda yok, hizmetin gizli alanında durur)<br>• Kullanıcıların e-posta adresleri ve kişisel verileri</p></div></div>'
+  +'<h2>Neyi kontrol edebilirsin?</h2><div class="card"><p class="empty" style="margin:0">'
+  +'• <b>YouTube izni yalnızca okumadır.</b> Videolarını, yorumlarını veya kanalını değiştiremez.<br><br>'
+  +'• <b>Kurucu / YouTuber rütbesi isimle verilmez.</b> Google üzerinden doğrulanmış kanal kimliği eşleşirse verilir.<br><br>'
+  +'• <b>Giriş yapmayan mod ve harita içeriğini göremez.</b> Bu kural veritabanında yazılıdır, sadece ekranda gizlenmiyor.<br><br>'
+  +'• <b>Öneriler sunucuda kontrol edilir:</b> yalnızca modrinth.com ve curseforge.com bağlantıları, 10 dakika bekleme kuralı.<br><br>'
+  +'• Hata veya güvenlik açığı bulursan bildirmen bize yardım eder.</p></div>'
+  +'<p class="empty" style="margin-top:16px;font-size:13px">Not: Bir ziyaretçi, sitenin şu an yayında olan sürümünün depodaki kodla birebir aynı olduğunu kendi başına kanıtlayamaz. Bu yüzden siteyi doğrudan GitHub deposundan yayınlamayı hedefliyoruz.</p>'},
+ topluluk:function(){
+  var head='<h2 style="margin-top:0">Topluluk</h2>';
+  if(!USER)return head+lockBox();
+  if(!TOP.rooms)return head+'<div class="card"><p class="empty">Sohbet odaları yükleniyor...</p></div>';
+  var tabs=TOP.rooms.map(function(r){return r.slug==="sesli-topluluk"?'<button class="btn" disabled style="opacity:.55">🎙️ '+esc(r.name)+' · Bakımda</button>':'<button class="btn'+(r.id===TOP.room?' on':'')+'" data-room="'+esc(r.id)+'">'+esc(r.name)+'</button>'}).join("");
+  var input=TOP.can?'<div class="chatin"><input class="s" data-t="draft" maxlength="1000" placeholder="Mesajını yaz..." value="'+esc(TOP.draft)+'" style="margin:0"><button class="btn" data-sendchat>Gönder</button></div>':'<div class="chatin"><p class="empty" style="margin:0;font-size:13px">Bu odada yazma iznin yok. Kurucu, Yönetici ve YouTuber’lar yazabilir; sen mesajları okuyabilirsin.</p></div>';
+  return head+'<div class="seg rooms">'+tabs+'</div><div class="chatbox"><div class="chatlist" id="chatlist">'+listHtml()+'</div>'+input+'</div>'}
+};
+function route(){
+ var r=(location.hash.replace(/^#\/?/,"")||"");
+ var ae=document.activeElement;
+ if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&route.last===r&&document.getElementById("app").contains(ae))return; // yazarken sayfa yenilenmesin
+ var v=V[r]||V[""];
+ document.getElementById("app").innerHTML=v();
+ document.getElementById("nav").classList.remove("open");
+ document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-r")===r)});
+ var all=document.getElementById("allsub");
+ if(all)all.onclick=function(){
+  var blocked=false;
+  CH.forEach(function(c){var w=window.open(subUrl(c[0]),"_blank");if(!w)blocked=true});
+  document.getElementById("sublinks").innerHTML=CH.map(function(c){return '<a target="_blank" rel="noopener" href="'+subUrl(c[0])+'">'+c[1]+' kanalına abone ol</a>'}).join("");
+  if(blocked)toast("Tarayıcı bazı pencereleri engelledi. Bağlantılar aşağıda tek tek listelendi.");
+ };
+ if(route.last!==r)window.scrollTo(0,0);
+ route.last=r;
+  if(USER&&r===""){loadHome("homemods","mod");loadHome("homemaps","map")}
+ if(USER&&YT&&r==="oner")loadMine();
+ if(USER&&r==="topluluk"){if(!TOP.started){TOP.started=true;loadTop()}else{var cl=document.getElementById("chatlist");if(cl)cl.scrollTop=cl.scrollHeight}}
+ if(USER&&r==="profil")loadProfile();
+ if(USER&&r==="yonetim")loadAdmin();
+ if(USER&&(r==="modlar"||r==="haritalar"))loadList(r==="modlar"?"mod":"map");
+}
+document.addEventListener("input",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-f");if(k)SUG[k]=e.target.value;var t=e.target.getAttribute&&e.target.getAttribute("data-t");if(t==="draft")TOP.draft=e.target.value});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.getAttribute&&e.target.getAttribute("data-t")==="draft"){e.preventDefault();sendChat()}});
+document.addEventListener("click",function(e){
+ var yl=e.target.closest&&e.target.closest("[data-ytlink]");if(yl){linkYouTube();return}
+ var rm=e.target.closest&&e.target.closest("[data-room]");if(rm){openRoom(rm.getAttribute("data-room"));return}
+ var sc=e.target.closest&&e.target.closest("[data-sendchat]");if(sc){sendChat();return}
+ var dm=e.target.closest&&e.target.closest("[data-delmsg]");if(dm){delChat(dm.getAttribute("data-delmsg"));return}
+ var ma=e.target.closest&&e.target.closest("[data-modact]");if(ma){var p=ma.getAttribute("data-modact").split("|");moderateItem(p[0],p[1],p[2]);return}
+ var lt=e.target.closest&&e.target.closest("[data-lifttimeout]");if(lt){liftTimeoutItem(lt.getAttribute("data-lifttimeout"));return}
+ var kb=e.target.closest&&e.target.closest("[data-kind]");if(kb){SUG.kind=kb.getAttribute("data-kind");SUG.msg="";SUG.ok=null;route();return}
+ var sg=e.target.closest&&e.target.closest("[data-sendsug]");if(sg){sendSug();return}
+ var mn=e.target.closest&&e.target.closest("[data-manual]");if(mn){SUG.manual=true;route();return}
+ var sk=e.target.closest&&e.target.closest("[data-skip]");if(sk){GSKIP=true;try{sessionStorage.setItem("gate_skip","1")}catch(x){}renderGate();route();return}
+ var lg=e.target.closest&&e.target.closest("#login,[data-login]");if(lg){e.preventDefault();doLogin();}
+ if(e.target.id==="burger")document.getElementById("nav").classList.toggle("open");
+});
+window.addEventListener("hashchange",route);route();
+if(sb){loadChannels();sb.auth.onAuthStateChange(function(ev){if(ev!=="INITIAL_SESSION")setTimeout(loadUser,0)});handleAuthReturn().then(loadUser)}
+</script>
+</body>
+</html>
