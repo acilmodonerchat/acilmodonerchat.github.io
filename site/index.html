@@ -122,6 +122,8 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
 .vp b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vp.sp{border-color:#2ecc71;box-shadow:0 0 14px #2ecc7188}
 .vpa{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--pur));flex:none}
+
+.adminrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.adminrow:last-child{border-bottom:0}.admininfo{min-width:0;flex:1}.admininfo small{display:block;color:var(--mu);font-size:12px;margin-top:3px}.admininfo p{margin:6px 0 0}.adminactions{display:flex;gap:8px;flex-wrap:wrap}.adminactions .btn{padding:8px 12px;min-height:38px;font-size:13px}@media(max-width:600px){.adminrow{align-items:flex-start;flex-direction:column}.adminactions{width:100%}.adminactions .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -131,6 +133,7 @@ a.card.clk:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #9b5cff88,0 8px
   <a href="#/" data-r="">Ana Sayfa</a><a href="#/modlar" data-r="modlar">Modlar</a><a href="#/haritalar" data-r="haritalar">Haritalar</a>
   <a href="#/oner" data-r="oner" class="hot">Mod / Harita Öner</a><a href="#/topluluk" data-r="topluluk">Topluluk</a><a href="#/abone-ol-katil" data-r="abone-ol-katil">Abone Ol / Katıl</a><a href="#/acik-kaynak" data-r="acik-kaynak">Açık Kaynak</a>
   <a href="#/profil" data-r="profil" id="profnav" style="display:none">Profil</a>
+  <a href="#/yonetim" data-r="yonetim" id="adminnav" style="display:none">🛡️ Yönetim</a>
   <a href="#" class="mobonly" id="login2" data-login>Giriş Yap</a>
  </nav>
  <button class="btn" id="login">Giriş Yap</button>
@@ -145,13 +148,13 @@ var CH=[["poniks","Poniks"],["goktugv","Goktugv"],["YusaBakal","YusaBakal"],["Rw
 var SB_URL="https://brhknarpxjqsppcowrdv.supabase.co",SB_KEY="sb_publishable_68DaUasA6dTLDcVh4hlKzg_GglyHmfr";
 var REPO_URL="https://github.com/acilmodonerchat/acilmodonerchat.github.io"; // GitHub deposunun adresi (https://github.com/...). Boşsa buton "yakında" gösterir.
 var REQUIRE_YT=true; // false yapılırsa YouTube bağlama ekranı zorunlu olmaz
-var sb=null,USER=null,PROFILE=null,YT=false,LOADED=false,AV={};
-var CANON="https://acilmodonerchat.netlify.app";
+var sb=null,USER=null,PROFILE=null,YT=false,LOADED=false,AV={},ADMIN_LEVEL=8;
+var CANON="https://acilmodonerchat.github.io";
 if(/\.netlify\.app$/.test(location.hostname)&&location.origin!==CANON){location.replace(CANON+location.pathname+location.search+location.hash)}
 var GSKIP=false;try{GSKIP=sessionStorage.getItem("gate_skip")==="1"}catch(e){}
 try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",detectSessionInUrl:false}})}catch(e){}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function renderLogin(){var t=USER?((PROFILE&&PROFILE.username)||"Profil")+" · Çıkış":"Giriş Yap";var im=(USER&&PROFILE&&PROFILE.avatar_url)?'<img class="hav" referrerpolicy="no-referrer" alt="" src="'+esc(PROFILE.avatar_url)+'">':"";["login","login2"].forEach(function(i){var b=document.getElementById(i);if(b)b.innerHTML=im+esc(t)});var pn=document.getElementById("profnav");if(pn)pn.style.display=USER?"":"none"}
+function renderLogin(){var t=USER?((PROFILE&&PROFILE.username)||"Profil")+" · Çıkış":"Giriş Yap";var im=(USER&&PROFILE&&PROFILE.avatar_url)?'<img class="hav" referrerpolicy="no-referrer" alt="" src="'+esc(PROFILE.avatar_url)+'">':"";["login","login2"].forEach(function(i){var b=document.getElementById(i);if(b)b.innerHTML=im+esc(t)});var pn=document.getElementById("profnav");if(pn)pn.style.display=USER?"":"none";var an=document.getElementById("adminnav");if(an)an.style.display=USER&&ADMIN_LEVEL<=3?"":"none"}
 async function doLink(tok){
  L("provider_token var="+!!tok);
  if(!tok){setMsg("Google YouTube izni vermedi (token gelmedi). Tekrar dene ve izin ekranında YouTube iznini onayla.");return}
@@ -232,9 +235,9 @@ function renderGate(){
 async function loadUser(){
  if(!sb)return;
  var tk=++LU;
- var r=await sb.auth.getSession();USER=r.data.session?r.data.session.user:null;PROFILE=null;YT=false;
+ var r=await sb.auth.getSession();USER=r.data.session?r.data.session.user:null;PROFILE=null;YT=false;ADMIN_LEVEL=8;
  if(USER){var v=await sb.auth.getUser();if(v.error||!v.data||!v.data.user){USER=null;try{await sb.auth.signOut({scope:"local"})}catch(e){}}else USER=v.data.user}
- if(USER){var p=await sb.from("profiles").select("username,avatar_url").eq("id",USER.id).maybeSingle();PROFILE=p.data;var y=await sb.from("user_youtube_links").select("user_id").eq("user_id",USER.id).maybeSingle();YT=!!y.data}
+ if(USER){var p=await sb.from("profiles").select("username,avatar_url").eq("id",USER.id).maybeSingle();PROFILE=p.data;var y=await sb.from("user_youtube_links").select("user_id").eq("user_id",USER.id).maybeSingle();YT=!!y.data;var ur=await sb.from("user_ranks").select("rank_key").eq("user_id",USER.id).maybeSingle();if(ur.data){var rr=await sb.from("ranks").select("level").eq("key",ur.data.rank_key).maybeSingle();if(rr.data&&Number.isFinite(Number(rr.data.level)))ADMIN_LEVEL=Number(rr.data.level)}}
  if(tk!==LU)return;
  if(!USER)resetTop();
  LOADED=true;renderLogin();renderGate();route();
@@ -284,12 +287,12 @@ async function sendSug(){
  if(SUG.busy)return;
  if(!SUG.url.trim()){SUG.msg="Önce bağlantıyı yaz.";SUG.ok=false;route();return}
  SUG.busy=true;SUG.msg="";SUG.ok=null;route();
- var f=await sb.functions.invoke("submit-suggestion",{body:{kind:SUG.kind,url:SUG.url.trim(),title:SUG.title,short:SUG.short,loader:SUG.loader,versions:SUG.versions}});
+ var f=await sb.functions.invoke("submit-suggestion",{body:{kind:SUG.kind,url:SUG.url.trim()}});
  SUG.busy=false;var d=f.data;
  if(f.error){var det="";try{var j=await f.error.context.json();det=(j&&(j.error||j.message))||""}catch(e){}
   SUG.msg=/not found/i.test(det)?"submit-suggestion adında sunucu fonksiyonu bulunamadı. Supabase'de adının tam olarak submit-suggestion olduğunu kontrol et.":(det||"Sunucuya ulaşılamadı, biraz sonra tekrar dene.");SUG.ok=false}
- else if(d&&d.ok){SUG.msg="Öneri yayınlandı! Ana sayfadaki listede görünüyor: "+d.title+(d.image?" (görsel otomatik bulundu)":" (görsel otomatik bulunamadı)");SUG.ok=true;SUG.url="";SUG.title="";SUG.short="";SUG.versions="";SUG.loader="";SUG.manual=false}
- else{SUG.msg=(d&&d.error)||"Bilinmeyen bir hata oldu.";SUG.ok=false;if(d&&d.needs_manual)SUG.manual=true}
+ else if(d&&d.ok){SUG.msg="Doğrulandı ve otomatik yayınlandı! Ana sayfada görünüyor: "+d.title+(d.image?" (görsel otomatik bulundu)":" (görsel otomatik bulunamadı)");SUG.ok=true;SUG.url="";SUG.title="";SUG.short="";SUG.versions="";SUG.loader="";SUG.manual=false}
+ else{SUG.msg=(d&&d.error)||"Bilinmeyen bir hata oldu.";SUG.ok=false}
  route();
 }
 async function loadMine(){
@@ -476,6 +479,28 @@ function exploreBox(){
 }
 function staffBox(){return '<div class="lock" style="text-align:left"><b>Yetkili misin?</b><p class="empty" style="margin:0 0 12px">YouTuber veya kurucuysan YouTube hesabını bağla, yetkilerin otomatik açılsın.</p><button class="btn" data-ytlink>YouTube Hesabını Bağla</button><p class="empty" style="margin:16px 0 8px">Yetkili isimler:</p><div class="row" style="justify-content:flex-start"><span class="tag f">👑 Kurucu: XSONX (@Flexi-h6p)</span>'+CH.map(function(c){return '<span class="tag">'+(avImg(c[0],"hav")||"▶️ ")+esc(c[1])+'</span>'}).join("")+'</div></div>'}
 function gate(){return USER?'<p class="empty">Henüz onaylı içerik yok. Modlar ve Haritalar sayfalarına göz atabilirsin.</p>':lockBox()+teasers(3)}
+var ADMIN={busy:false};
+function adminPage(){
+ if(!USER)return '<h2 style="margin-top:0">Yönetim Paneli</h2>'+lockBox();
+ if(ADMIN_LEVEL>3)return '<h2 style="margin-top:0">Yönetim Paneli</h2><div class="lock"><b>Bu sayfayı görüntüleme yetkin yok.</b></div>';
+ return '<h2 style="margin-top:0">🛡️ Yönetim Paneli</h2><p class="empty">Mod ve harita önerileri kaynak doğrulamasından geçince otomatik yayınlanır. Buradan aktif susturmaları yönetebilirsin.</p><h2>Aktif susturmalar</h2><div class="card" id="admin-timeouts"><p class="empty">Yükleniyor...</p></div>';
+}
+async function loadAdmin(){
+ if(!sb||!USER||ADMIN_LEVEL>3)return;
+ var te=document.getElementById("admin-timeouts");if(!te)return;
+ te.innerHTML='<p class="empty">Susturmalar yükleniyor...</p>';
+ var timeouts=await sb.from("user_timeouts").select("id,user_id,kind,reason,ends_at,created_at,lifted_at").is("lifted_at",null).gt("ends_at",new Date().toISOString()).order("ends_at",{ascending:true}).limit(100);
+ if(timeouts.error){te.innerHTML='<p class="empty">Susturmalar yüklenemedi: '+esc(timeouts.error.message)+'</p>';return}
+ var ts=timeouts.data||[],uids=ts.map(function(x){return x.user_id}).filter(Boolean),usernames={};
+ if(uids.length){var pu=await sb.from("profiles").select("id,username").in("id",uids);(pu.data||[]).forEach(function(x){usernames[x.id]=x.username})}
+ var kinds={chat_mute:"Yazılı sohbet susturması",voice_mute:"Sesli sohbet susturması",submission_block:"Öneri gönderme engeli"};
+ te.innerHTML=ts.length?ts.map(function(x){return '<div class="adminrow"><div class="admininfo"><b>'+esc(usernames[x.user_id]||"Kullanıcı")+' · '+esc(kinds[x.kind]||x.kind)+'</b><small>Bitiş: '+new Date(x.ends_at).toLocaleString("tr-TR")+'</small><p class="empty">'+esc(x.reason||"Sebep belirtilmemiş")+'</p></div><div class="adminactions"><button class="btn ghost" data-admin-lift="'+esc(x.id)+'">Susturmayı kaldır</button></div></div>'}).join(""):'<p class="empty">Aktif susturma yok.</p>';
+}
+async function adminLift(id){
+ if(ADMIN.busy||!USER||ADMIN_LEVEL>3)return; if(!window.confirm("Bu kullanıcının susturmasını kaldırmak istiyor musun?"))return;
+ ADMIN.busy=true;var r=await sb.rpc("lift_timeout",{p_id:id});ADMIN.busy=false;
+ if(r.error){toast("Susturma kaldırılamadı: "+r.error.message);return}toast("Susturma kaldırıldı.");loadAdmin();
+}
 function toast(t){var e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},7000)}
 function chUrl(h){return "https://www.youtube.com/@"+h}
 function subUrl(h){return chUrl(h)+"?sub_confirmation=1"}
@@ -507,15 +532,13 @@ var V={
  "abone-ol-katil":function(){return '<div class="two"><div><h2 style="margin-top:0">Favori Kanallarına Abone Ol!</h2>'+ytCards("sub")+'<div class="row" style="margin-top:14px"><button class="btn" id="allsub">Tüm Kanallara Abone Ol</button></div><div class="links" id="sublinks"></div></div>'
   +'<div><h2 style="margin-top:0">Favori YouTuber’larını Destekle!</h2>'+ytCards("join")+'<div class="row" style="margin-top:14px"><button class="btn" disabled>Tüm Kanallara Katıl</button></div></div></div>'},
  profil:function(){return '<h2 style="margin-top:0">Profil</h2>'+(USER?'<div class="card" id="prof">Yükleniyor...</div>':lockBox())},
+ yonetim:function(){return adminPage()},
  oner:function(){
   var head='<h2 style="margin-top:0">Mod / Harita Öner</h2>';
   if(!USER)return head+lockBox();
   if(!YT)return head+'<div class="lock"><b>Öneri göndermek için YouTube hesabını bağlamalısın.</b><p class="empty">Bu, öneri gönderenlerin gerçek hesaplar olmasını sağlıyor.</p><button class="btn" data-ytlink>YouTube Hesabını Bağla</button></div>';
   var mod=SUG.kind==="mod";
-  var manual=SUG.manual?'<input class="s" data-f="title" placeholder="Adı" maxlength="120" value="'+esc(SUG.title)+'"><textarea class="s" data-f="short" maxlength="300" placeholder="Kısa açıklama">'+esc(SUG.short)+'</textarea>'
-   +(mod?'<select class="s" data-f="loader"><option value="">Yükleyici: otomatik / bilmiyorum</option>'+["forge","fabric","neoforge","quilt"].map(function(l){return '<option value="'+l+'"'+(SUG.loader===l?' selected':'')+'>'+l+'</option>'}).join("")+'</select>':'')
-   +'<input class="s" data-f="versions" placeholder="Minecraft sürümleri (örn. 1.20.1, 1.21)" maxlength="200" value="'+esc(SUG.versions)+'">'
-   :'<button class="btn ghost" data-manual style="min-height:36px;padding:6px 14px;font-size:13px;margin-bottom:12px">Bilgileri kendim yazacağım</button>';
+  var manual="";
   return head
    +'<div class="card" style="border-color:#9b5cff88;box-shadow:0 0 30px #9b5cff33">'
    +'<div class="seg"><button class="btn'+(mod?' on':'')+'" data-kind="mod">⛏️ Mod</button><button class="btn'+(mod?'':' on')+'" data-kind="map">🗺️ Harita</button></div>'
@@ -523,7 +546,7 @@ var V={
    +manual
    +'<button class="btn big" data-sendsug'+(SUG.busy?' disabled':'')+'>'+(SUG.busy?'Gönderiliyor...':'✨ Öneriyi Gönder')+'</button>'
    +(SUG.msg?'<div class="sugmsg '+(SUG.ok===true?'ok':SUG.ok===false?'bad':'')+'">'+esc(SUG.msg)+'</div>':'')
-   +'<p class="empty" style="font-size:13px;margin:12px 0 0">• Yalnızca resmi sayfa bağlantıları (modrinth.com, curseforge.com) kabul edilir.<br>• Yeni öneri için 10 dakika beklemen gerekir.<br>• Kontrolü geçen öneri hemen sitede yayınlanır.'+(mod?'':'<br>• Modrinth’te harita bölümü olmadığı için harita önerileri CurseForge’dan olmalı.')+'</p></div>'
+   +'<p class="empty" style="font-size:13px;margin:12px 0 0">• Yalnızca resmi sayfa bağlantıları (modrinth.com, curseforge.com) kabul edilir.<br>• Yeni öneri için 10 dakika beklemen gerekir.<br>• Bağlantı ve proje doğrulanırsa önerin otomatik yayınlanır; doğrulanamazsa eklenmez.'+(mod?'':'<br>• Modrinth’te harita bölümü olmadığı için harita önerileri CurseForge’dan olmalı.')+'</p></div>'
    +'<h2>Önerilerim</h2><div class="card" id="mysugs"><p class="empty">Yükleniyor...</p></div>'},
  "acik-kaynak":function(){
   var L='target="_blank" rel="noopener noreferrer"';
@@ -568,11 +591,13 @@ function route(){
  if(USER&&YT&&r==="oner")loadMine();
  if(USER&&r==="topluluk"){if(!TOP.started){TOP.started=true;loadTop()}else{var cl=document.getElementById("chatlist");if(cl)cl.scrollTop=cl.scrollHeight}}
  if(USER&&r==="profil")loadProfile();
+ if(USER&&r==="yonetim"&&ADMIN_LEVEL<=3)loadAdmin();
  if(USER&&(r==="modlar"||r==="haritalar"))loadList(r==="modlar"?"mod":"map");
 }
 document.addEventListener("input",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-f");if(k)SUG[k]=e.target.value;var t=e.target.getAttribute&&e.target.getAttribute("data-t");if(t==="draft")TOP.draft=e.target.value});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.getAttribute&&e.target.getAttribute("data-t")==="draft"){e.preventDefault();sendChat()}});
 document.addEventListener("click",function(e){
+ var al=e.target.closest&&e.target.closest("[data-admin-lift]");if(al){adminLift(al.getAttribute("data-admin-lift"));return}
  var yl=e.target.closest&&e.target.closest("[data-ytlink]");if(yl){linkYouTube();return}
  var rm=e.target.closest&&e.target.closest("[data-room]");if(rm){openRoom(rm.getAttribute("data-room"));return}
  var sc=e.target.closest&&e.target.closest("[data-sendchat]");if(sc){sendChat();return}
@@ -583,7 +608,6 @@ document.addEventListener("click",function(e){
  var dm=e.target.closest&&e.target.closest("[data-delmsg]");if(dm){delChat(dm.getAttribute("data-delmsg"));return}
  var kb=e.target.closest&&e.target.closest("[data-kind]");if(kb){SUG.kind=kb.getAttribute("data-kind");SUG.msg="";SUG.ok=null;route();return}
  var sg=e.target.closest&&e.target.closest("[data-sendsug]");if(sg){sendSug();return}
- var mn=e.target.closest&&e.target.closest("[data-manual]");if(mn){SUG.manual=true;route();return}
  var sk=e.target.closest&&e.target.closest("[data-skip]");if(sk){GSKIP=true;try{sessionStorage.setItem("gate_skip","1")}catch(x){}renderGate();route();return}
  var lg=e.target.closest&&e.target.closest("#login,[data-login]");if(lg){e.preventDefault();doLogin();}
  if(e.target.id==="burger")document.getElementById("nav").classList.toggle("open");
